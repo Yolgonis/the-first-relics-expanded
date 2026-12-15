@@ -15,7 +15,12 @@ Both behave exactly like the twelve relics of the core module: Affinity, four fo
 
 ## Install
 
-Install and enable **The First Relics** first, then install this module and enable it in the same world. As GM, open the Affinity Dashboard, go to **Control Panel** and choose **Create Missing World Items**: the two relics are added to the Items sidebar.
+Install and enable **The First Relics** first. Then, in Foundry, open **Add-on Modules → Install Module**, paste this into **Manifest URL**, and enable the module in the same world:
+
+```
+https://github.com/Yolgonis/the-first-relics-expanded/releases/latest/download/module.json
+```
+ As GM, open the Affinity Dashboard, go to **Control Panel** and choose **Create Missing World Items**: the two relics are added to the Items sidebar.
 
 If your world already had these two relics from The First Relics 0.9.0 to 0.11.1, enable this module before you load the world with The First Relics 0.12.0 or later. Their progress is kept and their images are repointed automatically.
 
