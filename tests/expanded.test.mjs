@@ -1,0 +1,159 @@
+// These tests load the core module's source from a sibling checkout (../the-first-relics), or
+// from the folder named in TFR_CORE.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { pathToFileURL } from "node:url";
+import path from "node:path";
+
+const coreRoot = pathToFileURL(path.resolve(process.env.TFR_CORE || new URL("../../the-first-relics", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")) + path.sep);
+const load = file => import(new URL(file, coreRoot));
+await load("tests/foundry-stub.mjs");
+const core = await load("src/extension-api.js");
+const { TFRLoadCanonicalRelics } = await load("src/00-core.js");
+const { TFRBuildDescription } = await load("src/03-activities.js");
+const { TFRBuildItem, TFRCurrentModuleArt, TFRPassiveAutomationAny, TFRPassiveAutomationNote, TFRUnlockedActivitySlots } = await load("src/04-items.js");
+const { TFRAddAvatarRider, TFRAddSpellDamagePassive } = await load("src/27-passive-triggers.js");
+const { TFRUnmappedSmokePassives } = await load("src/28-smoke-test.js");
+const { TFRActorHasClass } = await load("src/02-attunement.js");
+const { TFRAllRelicEffectChanges, TFR_DND5E_CONTRACT } = await load("src/dnd5e-contract.js");
+const { MODULE_ID, RELIC_DEFINITIONS, register, restlessWorkshopFeature } = await import("../src/register.js");
+
+register(core);
+const relics = await TFRLoadCanonicalRelics();
+const gauntlet = relics.find(relic => relic.id === "gauntlet_first_maker");
+const bandolier = relics.find(relic => relic.id === "bandolier_first_slayer");
+const here = file => new URL(`../${file}`, import.meta.url);
+const plain = html => String(html).replace(/<[^>]+>/g, "");
+const read = (object, key) => key.split(".").reduce((value, part) => value?.[part], object);
+
+test("the add-on adds its two relics after the twelve", () => {
+  assert.equal(relics.length, 14);
+  assert.deepEqual(relics.slice(-2).map(relic => relic.id), ["gauntlet_first_maker", "bandolier_first_slayer"]);
+  assert.deepEqual([gauntlet.class, bandolier.class], ["Artificer", "Monster Hunter"]);
+  register(core);
+  assert.equal(core.TFR_SPELL_DAMAGE_PASSIVES.filter(entry => entry.relicId === "gauntlet_first_maker").length, 1, "registering twice adds nothing twice");
+  assert.equal(core.TFR_COMBAT_START_PASSIVES.length, 1);
+});
+
+test("every form of both relics builds, with art that exists in this module", () => {
+  for (const relic of [gauntlet, bandolier]) {
+    for (const [stage, signature] of [["dormant", false], ["awakened", false], ["exalted", false], ["exalted", true]]) {
+      const item = TFRBuildItem(relic, stage, 13, signature);
+      assert.deepEqual(Object.keys(item.system.activities), TFRUnlockedActivitySlots(stage, signature), `${relic.id} ${stage}`);
+      assert.ok(item.img.startsWith(`modules/${MODULE_ID}/art/icons/stages/`), item.img);
+      for (const image of [item.img, relic.icon]) assert.ok(fs.existsSync(here(image.replace(`modules/${MODULE_ID}/`, ""))), image);
+    }
+  }
+});
+
+test("definitions agree with the text", () => {
+  for (const definition of RELIC_DEFINITIONS) {
+    const relic = relics.find(candidate => candidate.id === definition.id);
+    const charges = { active1: 1, active2: 2, active3: 3, active4: 4, avatar: 8, signature: 0 };
+    for (const [slot, ability] of Object.entries(definition.abilities)) assert.equal(ability.charges, charges[slot], `${relic.id} ${slot}`);
+    relic.features.actives.forEach((text, index) => {
+      assert.equal(String(text).match(/<strong>(.*?)\.?<\/strong>/)[1], definition.abilities[`active${index + 1}`].name, `${relic.id} active${index + 1}`);
+      assert.match(plain(text), new RegExp(`\\b${index + 1} charges?\\b`), `${relic.id} active${index + 1}`);
+      const dice = definition.abilities[`active${index + 1}`].damage;
+      if (dice) assert.ok(plain(text).includes(`${dice.number}d${dice.denomination}`), `${relic.id} active${index + 1}: dice in the text`);
+    });
+    const avatar = plain(relic.features.avatar).toLowerCase();
+    assert.match(avatar, /once on each of your turns/, relic.id);
+    assert.ok(avatar.includes(definition.avatarRider.type), relic.id);
+    assert.equal(relic.trueName.full, `${relic.trueName.name}, ${relic.trueName.title}`);
+    assert.ok(!TFRBuildDescription(relic, "exalted", false).includes(relic.trueName.name), `${relic.id}: true name sealed`);
+  }
+});
+
+test("class names and articles", () => {
+  const line = relic => TFRBuildDescription(relic, "dormant", false).match(/requires attunement by [^<]+/)[0];
+  assert.equal(line(gauntlet), "requires attunement by an Artificer");
+  assert.equal(line(bandolier), "requires attunement by a Monster Hunter");
+  assert.equal(TFRActorHasClass({ classes: { "monster-hunter": {} } }, "Monster Hunter"), true);
+  assert.equal(TFRActorHasClass({ classes: { artificer: {} } }, "Monster Hunter"), false);
+});
+
+test("Arcane Vise deals 8d6 force with a Strength save; Killing Ground uses the relic's own save DC", () => {
+  const vise = TFRBuildItem(gauntlet, "awakened", 13, false).system.activities.active4;
+  assert.deepEqual([vise.type, vise.save.ability, vise.damage.onSave, vise.damage.parts[0].number, vise.damage.parts[0].denomination], ["save", "str", "half", 8, 6]);
+  assert.deepEqual(vise.save.dc, { calculation: "spellcasting", formula: "" }, "an Artificer uses the spell save DC");
+  const ground = TFRBuildItem(bandolier, "exalted", 14, true).system.activities.active4;
+  assert.deepEqual(ground.save.dc, { calculation: "", formula: "8 + @prof + @abilities.int.mod + 5" });
+});
+
+function relicItem(relicId, stage = "exalted", bonus = 3) {
+  const item = {
+    name: relicId, isOwner: true, flags: { "the-first-relics": { relicId, stage } },
+    system: { equipped: true, attunement: "required", attuned: true },
+    effects: [{ flags: { "the-first-relics": { relicBonus: true } }, changes: [{ key: "system.attributes.ac.bonus", value: `+${bonus}` }], disabled: false, isSuppressed: false }],
+    getFlag: (scope, key) => read(item.flags[scope], key),
+    setFlag: async (scope, key, value) => { item.flags[scope][key] = value; }
+  };
+  return item;
+}
+const spell = (actor, type = "damage") => ({ subject: { type, actor, item: { type: "spell", system: { sourceItem: "class:artificer", level: 1 } } }, rolls: [{ parts: ["1d10"] }] });
+
+test("Arcane Calibration adds Intelligence modifier + relic bonus to Artificer damage and healing", () => {
+  game.combat = null; game.combats = [];
+  const maker = stage => ({ items: [relicItem("gauntlet_first_maker", stage)], system: { abilities: { int: { mod: 4 } } } });
+  const damage = spell(maker("exalted")); TFRAddSpellDamagePassive(damage);
+  assert.deepEqual(damage.rolls[0].parts, ["1d10", "7"]);
+  const heal = spell(maker("exalted"), "heal"); TFRAddSpellDamagePassive(heal);
+  assert.deepEqual(heal.rolls[0].parts, ["1d10", "7"]);
+  const early = spell(maker("awakened")); TFRAddSpellDamagePassive(early);
+  assert.deepEqual(early.rolls[0].parts, ["1d10"], "the fourth passive needs Exalted");
+});
+
+test("Restless Workshop restores Flash of Genius only when it is empty, otherwise Tinker's Magic", () => {
+  const feature = (identifier, spent, max) => ({ system: { identifier, uses: { spent, max } } });
+  const pick = (...items) => restlessWorkshopFeature(core, { items });
+  assert.equal(pick(feature("tinkers-magic", 2, 4), feature("flash-of-genius", 4, 4)), "flash-of-genius");
+  assert.equal(pick(feature("tinkers-magic", 2, 4), feature("flash-of-genius", 3, 4)), "tinkers-magic");
+  assert.equal(pick(feature("tinkers-magic", 1, 4)), "tinkers-magic", "below level 7 there is no Flash of Genius");
+  assert.equal(pick(feature("tinkers-magic", 0, 4), feature("flash-of-genius", 1, 4)), null);
+  assert.equal(pick(), null);
+});
+
+test("avatar riders: once on each of the bearer's own turns", () => {
+  const avatar = relicId => ({ name: "Avatar", disabled: false, isSuppressed: false, flags: { "the-first-relics": { relicId, slot: "avatar" } } });
+  const hunter = { name: "Hunter", items: [relicItem("bandolier_first_slayer")], effects: [avatar("bandolier_first_slayer")], classes: {} };
+  const maker = { name: "Maker", items: [relicItem("gauntlet_first_maker")], effects: [avatar("gauntlet_first_maker")], classes: { artificer: { system: { levels: 9 } } }, system: { abilities: { int: { mod: 0 } } } };
+  const weapon = actor => ({ subject: { type: "attack", actionType: "mwak", actor, item: { type: "weapon", system: {} }, attack: { type: { value: "melee", classification: "weapon" } } }, rolls: [{ parts: ["1d8"] }] });
+  const parts = config => { TFRAddAvatarRider(config); return config.rolls[0].parts; };
+
+  game.combat = null; game.combats = [];
+  assert.deepEqual(parts(weapon(hunter)), ["1d8", "1d8[psychic]"]);
+  assert.deepEqual(parts(weapon(maker)), ["1d8", "9[force]"], "any attack counts for the Gauntlet");
+
+  game.combat = { id: "c", round: 1, turn: 0, started: true, combatant: { actor: maker }, combatants: [{ actor: hunter }, { actor: maker }] };
+  assert.deepEqual(parts(weapon(hunter)), ["1d8"], "not on another creature's turn");
+  game.combat.combatant = { actor: hunter };
+  game.combat.turn = 1;
+  assert.deepEqual(parts(weapon(hunter)), ["1d8", "1d8[psychic]"]);
+  assert.deepEqual(parts(weapon(hunter)), ["1d8"], "once on that turn");
+  game.combat = null;
+});
+
+test("the core module's checks cover the add-on relics", () => {
+  assert.deepEqual(TFRUnmappedSmokePassives(), [], "every hook-driven passive has a live-test scenario");
+  const listed = new Set(TFR_DND5E_CONTRACT.map(entry => entry.path));
+  const keys = TFRAllRelicEffectChanges().filter(change => /gauntlet|bandolier/.test(change.source)).map(change => change.key);
+  assert.ok(keys.includes("system.attributes.init.bonus"));
+  assert.deepEqual(keys.filter(key => !listed.has(key)), [], "every effect key is in the core compatibility list");
+  assert.match(TFRPassiveAutomationNote(TFRPassiveAutomationAny("bandolier_first_slayer", 0)), /Initiative is automated/);
+});
+
+test("art that used to ship with the core module is repointed", () => {
+  assert.equal(TFRCurrentModuleArt("modules/the-first-relics/art/icons/v1/gauntlet-first-maker.webp"), `modules/${MODULE_ID}/art/icons/v1/gauntlet-first-maker.webp`);
+  assert.equal(TFRCurrentModuleArt("modules/the-first-relics/art/icons/stages/bandolier-first-slayer/exalted.webp"), `modules/${MODULE_ID}/art/icons/stages/bandolier-first-slayer/exalted.webp`);
+  assert.equal(TFRCurrentModuleArt("modules/the-first-relics/art/icons/v1/aegis-dawn.webp"), "modules/the-first-relics/art/icons/v1/aegis-dawn.webp", "core art is untouched");
+});
+
+test("the manifest requires the core module and matches the code", () => {
+  const manifest = JSON.parse(fs.readFileSync(here("module.json"), "utf8"));
+  assert.equal(manifest.id, MODULE_ID);
+  assert.equal(manifest.relationships.requires[0].id, "the-first-relics");
+  assert.ok(manifest.download.includes(`v${manifest.version}`));
+  assert.ok(fs.readFileSync(here("CHANGELOG.md"), "utf8").includes(`## v${manifest.version}`));
+});

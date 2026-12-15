@@ -1,0 +1,28 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: the-first-relics-expanded
+      - name: Check out the core module
+        uses: actions/checkout@v4
+        with:
+          repository: Yolgonis/the-first-relics
+          path: the-first-relics
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests
+        working-directory: the-first-relics-expanded
+        run: node --test "tests/*.test.mjs"
