@@ -30,14 +30,14 @@ export default {
   avatarRider: { on: "weapon", limit: "own-turn", dice: "1d8", type: "psychic" },
   /** Always-on passives as Active Effects: passive index -> { changes, aura?, note? }. */
   passiveEffects: {
-    0: { changes: [["system.attributes.init.bonus", "ADD", "+{bonus}"]], noteText: "Initiative is automated; the knowledge checks are GM-resolved." }
+    0: { changes: [["system.attributes.init.roll.bonus", "ADD", "+{bonus}"]], noteText: "Initiative is automated; the knowledge checks are GM-resolved." }
   },
   /** Passives run by hooks in 27-passive-triggers.js: passive index -> { note? }. */
   passiveTriggers: {},
   /** Active Effect changes applied when an ability is used, by slot. `bonus` is the stage bonus. */
   abilityEffects: ({ bonus, add, upgrade, override, custom }) => ({
     avatar: [
-      { key: "system.attributes.movement.fly", mode: upgrade, value: "30", priority: 20 },
+      { key: "system.attributes.movement.speeds.fly", mode: upgrade, value: "30", priority: 20 },
       { key: "system.attributes.movement.hover", mode: override, value: "true", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "psychic", priority: 20 }
     ]

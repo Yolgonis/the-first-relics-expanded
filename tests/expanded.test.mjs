@@ -139,7 +139,7 @@ test("the core module's checks cover the add-on relics", () => {
   assert.deepEqual(TFRUnmappedSmokePassives(), [], "every hook-driven passive has a live-test scenario");
   const listed = new Set(TFR_DND5E_CONTRACT.map(entry => entry.path));
   const keys = TFRAllRelicEffectChanges().filter(change => /gauntlet|bandolier/.test(change.source)).map(change => change.key);
-  assert.ok(keys.includes("system.attributes.init.bonus"));
+  assert.ok(keys.includes("system.attributes.init.roll.bonus"));
   assert.deepEqual(keys.filter(key => !listed.has(key)), [], "every effect key is in the core compatibility list");
   assert.match(TFRPassiveAutomationNote(TFRPassiveAutomationAny("bandolier_first_slayer", 0)), /Initiative is automated/);
 });
