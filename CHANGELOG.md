@@ -2,7 +2,7 @@
 
 ## v0.2.0
 
-- New relic: the **Lantern of the First Mourner**, for the Necromancer (*Valda's Spire of Secrets*). Its Charnel Touch recovery, resistance and Death Saving Throw Advantage, Necromancer spell damage, Weight of Sorrow's effect and the avatar are automated; features that affect the bearer's thralls are GM-resolved.
+- New relic: the **Lantern of the First Mourner**, for the Necromancer (*Valda's Spire of Secrets*). Its Charnel Touch recovery, Kept from the Grave, Necromancer spell damage, Weight of Sorrow's effect and the avatar are automated; features that affect the bearer's thralls are GM-resolved.
 - To add it to an existing world, open the Affinity Dashboard as GM, go to **Control Panel** and choose **Create Missing World Items**.
 
 ## v0.1.2

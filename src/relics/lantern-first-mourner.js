@@ -20,15 +20,15 @@ export default {
     active1: { role: "bonus-damage", note: "Extra necrotic damage after Charnel Touch or a Necromancer cantrip; the healing block is GM-resolved." },
     active2: { role: "zero-hp-rescue", note: "The creature drops to 1 hit point instead of 0; GM-resolved." },
     active3: { role: "save-control", note: "WIS save; Speed 0 and Disadvantage on attack rolls on a failure. Blocking Reactions needs Midi-QOL." },
-    active4: { role: "save-damage", note: "CON save; 10d6 necrotic (half on a success). The temporary hit points are GM-resolved." },
-    avatar: { role: "self-buff", effect: true, note: "Flight, hover, cold and radiant resistance; the necrotic damage is added once on each of your turns to an attack or Necromancer spell damage roll." },
+    active4: { role: "save-damage", note: "CON save; 10d6 necrotic (half on a success). Target every creature you choose in the area." },
+    avatar: { role: "self-buff", effect: true, note: "Flight, hover, cold and radiant resistance, and with Midi-QOL the longer range of melee spell attacks; the necrotic damage is added once on each of your turns to an attack or Necromancer spell damage roll." },
     signature: { role: "ally-rescue", note: "Healing and teleporting the named creatures; GM-resolved." }
   },
   /** Extra damage while the avatar is active, added to the bearer's damage rolls (see TFRAddAvatarRider). */
   avatarRider: { on: "attack-or-class-spell", classSpell: "necromancer", limit: "own-turn", level: "necromancer", type: "necrotic" },
   /** Always-on passives as Active Effects: passive index -> { changes, aura?, note? }. */
   passiveEffects: {
-    1: { changes: [["system.traits.dr.value", "ADD", "necrotic"], ["system.attributes.death.roll.mode", "ADD", "1"]] }
+    1: { changes: [["system.traits.dr.value", "ADD", "necrotic"], ["system.attributes.death.roll.mode", "ADD", "1"], ["system.traits.ci.value", "ADD", "frightened"]] }
   },
   /** Passives run by hooks in 27-passive-triggers.js: passive index -> { note? }. */
   passiveTriggers: { 0: {}, 3: { noteText: "Automated for Necromancer spells." } },
@@ -38,7 +38,8 @@ export default {
       { key: "system.attributes.movement.speeds.fly", mode: upgrade, value: "30", priority: 20 },
       { key: "system.attributes.movement.hover", mode: override, value: "true", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "cold", priority: 20 },
-      { key: "system.traits.dr.value", mode: add, value: "radiant", priority: 20 }
+      { key: "system.traits.dr.value", mode: add, value: "radiant", priority: 20 },
+      { key: "flags.midi-qol.range.msak", mode: override, value: "25", priority: 20 }
     ]
   }),
   /** What the module does when an ability is used, by slot (helper effects, conditions, reminders). `mode` gives an Active Effect mode by name. */
@@ -47,14 +48,14 @@ export default {
     active2: { note: "Not Yet is manual: a creature that would drop to 0 hit points but not die outright drops to 1 instead. A thrall can then move up to half its Speed without provoking Opportunity Attacks. The same creature can't benefit again until you finish a Long Rest." },
     active3: {
       // "grieving" is registered in register.js; its icon is what Midi-QOL reads as "no Reactions".
-      condition: "grieving", targetName: "Grieving — Weight of Sorrow", rounds: 1, seconds: 6,
+      condition: "grieving", targetName: "Grieving — Weight of Sorrow", rounds: 1, seconds: 6, expiry: "turnEnd",
       extraTargetChanges: [
         { key: "system.attributes.movement.multiplier", mode: mode("OVERRIDE"), value: "0", priority: 20 },
         { key: "system.rolls.attack.mode", mode: mode("ADD"), value: "-1", priority: 20 }
       ]
     },
-    active4: { note: "The Unburied: if the target fails the save, choose yourself or one thrall you can see within 60 feet; the chosen creature gains temporary hit points equal to your Necromancer level." },
-    avatar: { selfEffect: true, note: "Once on each of your turns the extra necrotic damage is added to a damage roll. If that roll has several targets, only one of them takes the extra damage." },
+    active4: { note: "The Unburied: target every creature you choose in a 15-foot-radius Sphere centered on a point within 60 feet." },
+    avatar: { selfEffect: true, note: "Once on each of your turns the extra necrotic damage is added to a damage roll. If that roll has several targets, only one of them takes the extra damage. Charnel Touch and your Necromancer spells with a range of Touch have a range of 30 feet." },
     signature: { note: "Call Them Home is manual, once per Long Rest: up to your proficiency bonus allies you can see within 120 feet, which can include yourself and your thralls, each regain hit points equal to three times your Necromancer level, and you can teleport each one that is willing or was Unconscious to an unoccupied space you can see within 30 feet of you." }
   })
 };

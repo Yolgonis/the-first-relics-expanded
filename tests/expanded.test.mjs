@@ -106,6 +106,7 @@ test("The Unburied and Weight of Sorrow use the spell save DC; grief stops movem
     "system.attributes.movement.multiplier", "system.rolls.attack.mode"
   ]);
   assert.equal(grief.img, "systems/dnd5e/icons/svg/statuses/no-reactions.svg", "the icon Midi-QOL recognizes as no Reactions");
+  assert.equal(grief.duration.expiry, "turnEnd", "until the end of the bearer's next turn");
 });
 
 function relicItem(relicId, stage = "exalted", bonus = 3) {
@@ -191,7 +192,7 @@ test("the core module's checks cover the add-on relics", () => {
   const keys = TFRAllRelicEffectChanges().filter(change => /gauntlet|bandolier|lantern/.test(change.source)).map(change => change.key);
   assert.ok(keys.includes("system.attributes.init.roll.bonus"));
   assert.deepEqual(keys.filter(key => !listed.has(key)), [], "every effect key is in the core compatibility list");
-  assert.ok(keys.includes("system.attributes.death.roll.mode"), "Kept from the Grave");
+  for (const key of ["system.attributes.death.roll.mode", "system.traits.ci.value"]) assert.ok(keys.includes(key), `Kept from the Grave: ${key}`);
   assert.match(TFRPassiveAutomationNote(TFRPassiveAutomationAny("bandolier_first_slayer", 0)), /Initiative is automated/);
 });
 
