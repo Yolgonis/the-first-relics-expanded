@@ -1,5 +1,5 @@
 /**
- * Text and progression data of the two relics, in the shape of the core module's data/relics.json.
+ * Text and progression data of the add-on relics, in the shape of the core module's data/relics.json.
  */
 export default [
   {
@@ -719,6 +719,374 @@ export default [
       "appearanceAwakened": "Faint engravings surface on the silver plates, each the silhouette of a different creature. The vials hold a pale silver light, and the fang gleams as if freshly cleaned.",
       "appearanceExalted": "Black leather overlaps bright engraved silver plates. Translucent pages unfold above the strap like a spectral field journal, displaying shifting silhouettes of strange creatures.",
       "appearanceSignature": "Midnight leather and floating silver plates, each blazing with the sigil of a slain horror. The fang burns with white light inside a slowly turning ring of spectral script."
+    },
+    "releaseStatus": "stable",
+    "v1Checklist": {
+      "trueName": true,
+      "personality": true,
+      "moodMap": true,
+      "affinityEvents": true,
+      "hiddenRequirements": true,
+      "features": true,
+      "dreams": true,
+      "memories": true,
+      "quotes": true,
+      "signatureCeremony": true,
+      "lore": true,
+      "needsPlaytest": true,
+      "relicCleanup": true
+    },
+    "nativeWorkflow": true
+  },
+  {
+    "id": "lantern_first_mourner",
+    "name": "Lantern of the First Mourner",
+    "trueName": {
+      "name": "Ysmere",
+      "title": "Who Spoke Every Name",
+      "full": "Ysmere, Who Spoke Every Name",
+      "unlockAffinity": 1000,
+      "revealed": false
+    },
+    "automationStatus": {
+      "passives": "Foundry Active Effects / event hooks / GM adjudication",
+      "actives": "dnd5e Activities + MidiQOL",
+      "avatar": "dnd5e Activity + Active Effect",
+      "signature": "dnd5e Utility Activity / GM adjudication",
+      "notes": [
+        "Primary workflow is Item Sheet → Activities.",
+        "No player-facing macro is required.",
+        "Features that affect the bearer's thralls are GM-resolved."
+      ]
+    },
+    "class": "Necromancer",
+    "virtue": "Remembrance",
+    "theme": "Death • Grief • Names • Duty",
+    "icon": "modules/the-first-relics-expanded/art/icons/v1/lantern-first-mourner.webp",
+    "personality": {
+      "temperament": [
+        "Gentle",
+        "Solemn",
+        "Attentive",
+        "Stubborn",
+        "Dryly humorous"
+      ],
+      "likes": [
+        "Asking the names of the dead",
+        "Tending neglected graves",
+        "Sitting with those who grieve",
+        "Treating thralls as people who once lived",
+        "Finishing what the dead left undone"
+      ],
+      "dislikes": [
+        "Desecrating remains for sport",
+        "Treating the dead as mere tools",
+        "Killing to gain a corpse",
+        "Lying to the bereaved",
+        "Hurrying a farewell"
+      ],
+      "corePhrase": "Who were they?",
+      "roleplayGuidance": "Ysmere speaks softly, as one does in a room where someone is sleeping. It does not object to raising the dead; it objects to forgetting that they were alive. It asks for names before it asks for anything else, and it waits for an answer."
+    },
+    "moodMap": [
+      {
+        "min": 0,
+        "max": 99,
+        "mood": "Cold",
+        "description": "The candle will not take a flame."
+      },
+      {
+        "min": 100,
+        "max": 299,
+        "mood": "Flickering",
+        "description": "The wick glows red whenever a name is spoken aloud."
+      },
+      {
+        "min": 300,
+        "max": 499,
+        "mood": "Mourning",
+        "description": "The relic whispers names the bearer has never heard."
+      },
+      {
+        "min": 500,
+        "max": 749,
+        "mood": "Consoling",
+        "description": "The light leans toward those who are grieving."
+      },
+      {
+        "min": 750,
+        "max": 999,
+        "mood": "Keeping Vigil",
+        "description": "Bearer and relic sit with the dead together."
+      },
+      {
+        "min": 1000,
+        "max": 1000,
+        "mood": "At Peace",
+        "description": "Ysmere trusts another voice to say the names."
+      }
+    ],
+    "affinity": {
+      "min": 0,
+      "max": 1000,
+      "thresholds": {
+        "dormant": 0,
+        "awakened": 300,
+        "exalted": 750,
+        "signature": 1000
+      },
+      "moods": [
+        "Cold",
+        "Flickering",
+        "Mourning",
+        "Consoling",
+        "Keeping Vigil",
+        "At Peace"
+      ]
+    },
+    "stages": {
+      "dormant": {
+        "title": "Dormant",
+        "bonus": 1,
+        "charges": 3
+      },
+      "awakened": {
+        "title": "Awakened",
+        "bonus": 2,
+        "charges": 6
+      },
+      "exalted": {
+        "title": "Exalted",
+        "bonus": 3,
+        "charges": 10
+      }
+    },
+    "affinityEvents": [
+      {
+        "id": "learn_name",
+        "label": "Learned the name of someone the world had forgotten",
+        "delta": 15,
+        "category": "Names"
+      },
+      {
+        "id": "proper_burial",
+        "label": "Gave a stranger a proper burial",
+        "delta": 15,
+        "category": "Duty"
+      },
+      {
+        "id": "comfort_bereaved",
+        "label": "Comforted someone in fresh grief",
+        "delta": 20,
+        "category": "Grief"
+      },
+      {
+        "id": "finish_task",
+        "label": "Finished something a dead person left undone",
+        "delta": 25,
+        "category": "Duty"
+      },
+      {
+        "id": "ask_consent",
+        "label": "Asked the dead or their kin before raising a body",
+        "delta": 20,
+        "category": "Respect"
+      },
+      {
+        "id": "guard_the_dying",
+        "label": "Stayed beside a dying person despite the danger",
+        "delta": 35,
+        "category": "Sacrifice"
+      },
+      {
+        "id": "end_restless_curse",
+        "label": "Brought lasting rest to a place haunted by its dead",
+        "delta": 50,
+        "category": "Milestone"
+      },
+      {
+        "id": "desecrate_remains",
+        "label": "Desecrated remains out of spite or amusement",
+        "delta": -25,
+        "category": "Violation"
+      },
+      {
+        "id": "deceive_bereaved",
+        "label": "Exploited someone's grief for your own gain",
+        "delta": -30,
+        "category": "Violation"
+      },
+      {
+        "id": "kill_for_corpse",
+        "label": "Killed someone in order to raise them",
+        "delta": -40,
+        "category": "Violation"
+      },
+      {
+        "id": "break_promise_to_dead",
+        "label": "Broke a promise made to the dead",
+        "delta": -25,
+        "category": "Violation"
+      }
+    ],
+    "hiddenRequirements": [
+      {
+        "id": "reach_1000",
+        "label": "Reach 1000 Affinity",
+        "requiredFor": "signature",
+        "completed": false,
+        "secret": true
+      },
+      {
+        "id": "leave_one_buried",
+        "label": "Lay to rest someone you had good reason to raise",
+        "requiredFor": "signature",
+        "completed": false,
+        "secret": true
+      },
+      {
+        "id": "name_a_thrall",
+        "label": "Give a thrall back its name, or a new one if its own is lost, and make something that will preserve it",
+        "requiredFor": "signature",
+        "completed": false,
+        "secret": true
+      },
+      {
+        "id": "carry_the_news",
+        "label": "Tell someone the truth about a death they would rather not hear",
+        "requiredFor": "signature",
+        "completed": false,
+        "secret": true
+      },
+      {
+        "id": "release_a_thrall",
+        "label": "Release a thrall that would still have been useful to you because its service is done",
+        "requiredFor": "signature",
+        "completed": false,
+        "secret": true
+      }
+    ],
+    "features": {
+      "passives": [
+        "<strong>Unspent Grief.</strong> When you roll Initiative, you regain expended Charnel Touch points equal to five times the relic bonus.",
+        "<strong>Kept from the Grave.</strong> You have resistance to Necrotic damage and Advantage on Death Saving Throws.",
+        "<strong>Lantern-Led.</strong> When you finish a Short or Long Rest, you can name one thrall you control. While that thrall is within 60 feet of you, it adds the relic bonus to its AC and saving throws. This lasts until you name another thrall or lose control of it.",
+        "<strong>Dirge of Ash.</strong> Once per turn, when a Necromancer spell you cast deals damage, add your Intelligence modifier + the relic bonus to one damage roll of that spell."
+      ],
+      "actives": [
+        "<strong>Ashen Hand.</strong> No action, 1 charge. Once per turn, when you deal damage to a creature with Charnel Touch or a Necromancer cantrip, that creature takes an extra 2d8 Necrotic damage and can't regain hit points until the start of your next turn.",
+        "<strong>Not Yet.</strong> Reaction, 2 charges. When you or a creature you can see within 30 feet of you would drop to 0 hit points but not die outright, it drops to 1 hit point instead. If it is one of your thralls, it can then move up to half its Speed without provoking Opportunity Attacks. Once a creature benefits from this feature, it can't do so again until you finish a Long Rest.",
+        "<strong>Weight of Sorrow.</strong> Bonus Action, 3 charges. One creature you can see within 60 feet must succeed on a Wisdom saving throw against your relic save DC or be overcome with grief until the start of your next turn. While grieving, its Speed is 0, it can't take Reactions, and it has Disadvantage on attack rolls.",
+        "<strong>The Unburied.</strong> Action, 4 charges. Pale hands reach for one creature you can see within 60 feet. It must make a Constitution saving throw against your relic save DC, taking 10d6 Necrotic damage on a failure or half as much on a success. On a failure, also choose yourself or one thrall you can see within 60 feet; the chosen creature gains temporary hit points equal to your Necromancer level."
+      ],
+      "avatar": "<strong>Keeper of the Last Light.</strong> Bonus Action, 8 charges, 1 minute. The lantern opens, and every name it has kept drifts around you as pale light. You gain a flying speed of 30 feet with Hover and resistance to Cold and Radiant damage. Once on each of your turns, when you hit with an attack or deal damage with a Necromancer spell, one target takes extra Necrotic damage equal to your Necromancer level.",
+      "signature": "<strong>Call Them Home.</strong> Bonus Action, once per Long Rest. You speak the names of those who follow your light. Choose a number of allies up to your proficiency bonus that you can see within 120 feet; you can include yourself and your thralls. Each regains hit points equal to three times your Necromancer level, and you can teleport each one that is willing or was Unconscious to an unoccupied space you can see within 30 feet of you."
+    },
+    "dreams": [
+      {
+        "id": "unlit_window",
+        "stage": "dormant",
+        "affinityMin": 100,
+        "title": "The Unlit Window",
+        "text": "Every house in the village has a candle in the window except one. The door is open."
+      },
+      {
+        "id": "long_table",
+        "stage": "awakened",
+        "affinityMin": 300,
+        "title": "The Long Table",
+        "text": "You set a table for guests who died long ago. They wait politely until you remember who sits where."
+      },
+      {
+        "id": "field_of_lights",
+        "stage": "exalted",
+        "affinityMin": 750,
+        "title": "The Field of Lights",
+        "text": "A thousand small flames cross a dark field behind you. None of them asks where you are going."
+      },
+      {
+        "id": "ysmere",
+        "stage": "signature",
+        "affinityMin": 1000,
+        "title": "Ysmere",
+        "text": "An old woman reads the last name in her book, closes it, and asks whether you would say hers."
+      }
+    ],
+    "memories": [
+      {
+        "id": "first_grave",
+        "title": "The First Grave",
+        "locked": true,
+        "text": "She dug it with her hands, because no one had yet made a tool for it."
+      },
+      {
+        "id": "plague_winter",
+        "title": "The Plague Winter",
+        "locked": true,
+        "text": "When the priests fled, one lantern still went from door to door."
+      },
+      {
+        "id": "borrowed_hands",
+        "title": "Borrowed Hands",
+        "locked": true,
+        "text": "The dead rose to help her bury the rest. She thanked each of them."
+      },
+      {
+        "id": "nameless_soldier",
+        "title": "The Nameless Soldier",
+        "locked": true,
+        "text": "She walked for a year to learn what his mother had called him."
+      },
+      {
+        "id": "blank_pane",
+        "title": "The Blank Pane",
+        "locked": true,
+        "text": "One pane of glass was left clear. She never said for whom."
+      }
+    ],
+    "quotes": {
+      "positive": [
+        "They would have liked you.",
+        "You remembered.",
+        "Now they can rest.",
+        "Stay a little longer."
+      ],
+      "negative": [
+        "That was someone's child.",
+        "You did not even ask.",
+        "They are not kindling.",
+        "Whose grave is that?"
+      ],
+      "neutral": [
+        "Who were they?",
+        "Speak softly here.",
+        "There is always one more name.",
+        "The candle can wait."
+      ],
+      "signature": [
+        "Say their names with me.",
+        "No one walks home alone.",
+        "The light is on. Come in."
+      ]
+    },
+    "signatureCeremony": {
+      "title": "Ysmere Awakens",
+      "text": [
+        "You stand in a quiet field where every grave has a light.",
+        "An old woman walks the rows and reads every stone aloud.",
+        "At the last one she holds up the pane of glass she always left blank.",
+        "Behind your own reflection, letters appear, and you read them to her.",
+        "She has waited a long time to hear it: Ysmere, Who Spoke Every Name."
+      ]
+    },
+    "lore": {
+      "origin": "Ysmere is the memory of the first mortal who refused to leave the dead alone in the dark.",
+      "hiddenSorrow": "Ysmere learned the name of every stranger she buried. She came home too late to hear her own daughter's last words, and has listened for them ever since.",
+      "knownRumor": "Gravediggers say the lantern's flame bends toward any grave whose name has been forgotten.",
+      "appearanceDormant": "A small hand lantern of black wrought iron with a peaked cap like a chapel roof. Its soot-dark panes are scratched with rows of tiny names, a stub of pale candle sits unlit inside, and a frayed black ribbon hangs from the ring.",
+      "appearanceAwakened": "The candle burns with a small, steady flame of pale green, and black wax runs down the iron. The names on the glass glow faintly, one after another, as if someone were reading them.",
+      "appearanceExalted": "Silver tracery climbs the iron like the windows of a chapel. Behind the glowing panes stand the silhouettes of a silent crowd, pale moths circle the flame, and the black ribbon floats as if underwater.",
+      "appearanceSignature": "The iron opens like cathedral doors around a tall white-green flame. Rings of drifting script and tiny candle lights turn slowly about it, and one clear pane reflects whoever is holding the ring."
     },
     "releaseStatus": "stable",
     "v1Checklist": {

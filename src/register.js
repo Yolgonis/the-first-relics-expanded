@@ -7,9 +7,10 @@
 import data from "./relics/data.js";
 import bandolierFirstSlayer from "./relics/bandolier-first-slayer.js";
 import gauntletFirstMaker from "./relics/gauntlet-first-maker.js";
+import lanternFirstMourner from "./relics/lantern-first-mourner.js";
 
 export const MODULE_ID = "the-first-relics-expanded";
-export const RELIC_DEFINITIONS = [gauntletFirstMaker, bandolierFirstSlayer];
+export const RELIC_DEFINITIONS = [gauntletFirstMaker, bandolierFirstSlayer, lanternFirstMourner];
 
 /**
  * The feature Restless Workshop restores: Flash of Genius when the bearer has it and no uses
@@ -36,6 +37,23 @@ async function restlessWorkshop(core, actor) {
     : core.TFRT("{actor} regains a use of Tinker's Magic.", { actor: name }));
 }
 
+/** Unspent Grief (Lantern of the First Mourner): five times the relic bonus back into the Charnel Touch pool when combat starts. */
+async function unspentGrief(core, actor) {
+  const lantern = core.TFRActivePassiveItem(actor, "lantern_first_mourner", 0);
+  if (!lantern || !core.TFRFeatureWithUses(actor, "charnel-touch")) return;
+  const regained = await core.TFRRegainFeatureUses(actor, "charnel-touch", 5 * await core.TFRPassiveRelicBonus(lantern), core.TFRT("Unspent Grief"));
+  if (regained) await core.TFRPassiveChat(actor, lantern, 0, core.TFRT("{actor} regains {amount} Charnel Touch points.", { actor: core.TFREscapeHtml(actor.name), amount: regained }));
+}
+
+/**
+ * Adds the status Weight of Sorrow applies. Midi-QOL has no key for blocking Reactions: it looks for
+ * an effect with this dnd5e icon, and the core module gives a condition's effect its status icon.
+ */
+export function registerStatuses(config) {
+  if (config.statusEffects.some(status => status.id === "grieving")) return;
+  config.statusEffects.push({ id: "grieving", _id: "tfrgrieving00000", name: "Grieving", img: "systems/dnd5e/icons/svg/statuses/no-reactions.svg", hud: false });
+}
+
 /** Live-test scenarios for the add-on's hook-driven passives. */
 function smokeScenarios(core) {
   const kinds = core.TFRSmokeKinds;
@@ -54,6 +72,10 @@ function smokeScenarios(core) {
         }
       },
       3: kinds.classSpellDamage("artificer")
+    },
+    lantern_first_mourner: {
+      0: kinds.regainOnCombat("charnel-touch", { max: 20, spent: 20, expectSpent: 20 - 5 * kinds.SMOKE_BONUS }),
+      3: kinds.classSpellDamage("necromancer")
     }
   };
 }
@@ -74,9 +96,14 @@ export function register(core) {
   if (!core.TFR_SPELL_DAMAGE_PASSIVES.some(entry => entry.relicId === "gauntlet_first_maker")) {
     core.TFR_SPELL_DAMAGE_PASSIVES.push({ relicId: "gauntlet_first_maker", index: 3, sourceClass: "artificer", ability: "int", flag: "arcaneCalibrationTurn", healing: true });
   }
-  if (!core.TFR_COMBAT_START_PASSIVES.some(passive => passive.relicId === "gauntlet_first_maker")) {
-    const passive = actor => restlessWorkshop(core, actor);
-    passive.relicId = "gauntlet_first_maker";
+  // Dirge of Ash: once per turn, Intelligence modifier + relic bonus on Necromancer spell damage.
+  if (!core.TFR_SPELL_DAMAGE_PASSIVES.some(entry => entry.relicId === "lantern_first_mourner")) {
+    core.TFR_SPELL_DAMAGE_PASSIVES.push({ relicId: "lantern_first_mourner", index: 3, sourceClass: "necromancer", ability: "int", flag: "dirgeOfAshTurn" });
+  }
+  for (const [relicId, run] of [["gauntlet_first_maker", restlessWorkshop], ["lantern_first_mourner", unspentGrief]]) {
+    if (core.TFR_COMBAT_START_PASSIVES.some(passive => passive.relicId === relicId)) continue;
+    const passive = actor => run(core, actor);
+    passive.relicId = relicId;
     core.TFR_COMBAT_START_PASSIVES.push(passive);
   }
   Object.assign(core.TFR_SMOKE_SCENARIOS, smokeScenarios(core));

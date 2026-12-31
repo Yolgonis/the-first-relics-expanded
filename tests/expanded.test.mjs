@@ -11,33 +11,35 @@ const load = file => import(new URL(file, coreRoot));
 await load("tests/foundry-stub.mjs");
 const core = await load("src/extension-api.js");
 const { TFRLoadCanonicalRelics } = await load("src/00-core.js");
-const { TFRBuildDescription } = await load("src/03-activities.js");
+const { TFRBuildDescription, TFRBuildNativeActivityEffects } = await load("src/03-activities.js");
 const { TFRBuildItem, TFRCurrentModuleArt, TFRPassiveAutomationAny, TFRPassiveAutomationNote, TFRUnlockedActivitySlots } = await load("src/04-items.js");
 const { TFRAddAvatarRider, TFRAddSpellDamagePassive } = await load("src/27-passive-triggers.js");
 const { TFRUnmappedSmokePassives } = await load("src/28-smoke-test.js");
 const { TFRActorHasClass } = await load("src/02-attunement.js");
 const { TFRAllRelicEffectChanges, TFR_DND5E_CONTRACT } = await load("src/dnd5e-contract.js");
-const { MODULE_ID, RELIC_DEFINITIONS, register, restlessWorkshopFeature } = await import("../src/register.js");
+const { MODULE_ID, RELIC_DEFINITIONS, register, registerStatuses, restlessWorkshopFeature } = await import("../src/register.js");
 
 register(core);
 const relics = await TFRLoadCanonicalRelics();
 const gauntlet = relics.find(relic => relic.id === "gauntlet_first_maker");
 const bandolier = relics.find(relic => relic.id === "bandolier_first_slayer");
+const lantern = relics.find(relic => relic.id === "lantern_first_mourner");
 const here = file => new URL(`../${file}`, import.meta.url);
 const plain = html => String(html).replace(/<[^>]+>/g, "");
 const read = (object, key) => key.split(".").reduce((value, part) => value?.[part], object);
 
-test("the add-on adds its two relics after the twelve", () => {
-  assert.equal(relics.length, 14);
-  assert.deepEqual(relics.slice(-2).map(relic => relic.id), ["gauntlet_first_maker", "bandolier_first_slayer"]);
-  assert.deepEqual([gauntlet.class, bandolier.class], ["Artificer", "Monster Hunter"]);
+test("the add-on adds its relics after the twelve", () => {
+  assert.equal(relics.length, 15);
+  assert.deepEqual(relics.slice(-3).map(relic => relic.id), ["gauntlet_first_maker", "bandolier_first_slayer", "lantern_first_mourner"]);
+  assert.deepEqual([gauntlet.class, bandolier.class, lantern.class], ["Artificer", "Monster Hunter", "Necromancer"]);
   register(core);
   assert.equal(core.TFR_SPELL_DAMAGE_PASSIVES.filter(entry => entry.relicId === "gauntlet_first_maker").length, 1, "registering twice adds nothing twice");
-  assert.equal(core.TFR_COMBAT_START_PASSIVES.length, 1);
+  assert.equal(core.TFR_SPELL_DAMAGE_PASSIVES.filter(entry => entry.relicId === "lantern_first_mourner").length, 1);
+  assert.deepEqual(core.TFR_COMBAT_START_PASSIVES.map(passive => passive.relicId), ["gauntlet_first_maker", "lantern_first_mourner"]);
 });
 
-test("every form of both relics builds, with art that exists in this module", () => {
-  for (const relic of [gauntlet, bandolier]) {
+test("every form of every relic builds, with art that exists in this module", () => {
+  for (const relic of [gauntlet, bandolier, lantern]) {
     for (const [stage, signature] of [["dormant", false], ["awakened", false], ["exalted", false], ["exalted", true]]) {
       const item = TFRBuildItem(relic, stage, 13, signature);
       assert.deepEqual(Object.keys(item.system.activities), TFRUnlockedActivitySlots(stage, signature), `${relic.id} ${stage}`);
@@ -82,6 +84,30 @@ test("Arcane Vise deals 8d6 force with a Strength save; Killing Ground uses the 
   assert.deepEqual(ground.save.dc, { calculation: "", formula: "8 + @prof + @abilities.int.mod + 5" });
 });
 
+test("the Grieving status is registered once and stays out of the token HUD", () => {
+  const config = { statusEffects: [{ id: "prone" }] };
+  registerStatuses(config);
+  registerStatuses(config);
+  assert.deepEqual(config.statusEffects.map(status => status.id), ["prone", "grieving"]);
+  assert.equal(config.statusEffects[1].hud, false);
+  assert.equal(config.statusEffects[1]._id.length, 16);
+});
+
+test("The Unburied and Weight of Sorrow use the spell save DC; grief stops movement, Reactions and accuracy", () => {
+  CONFIG.statusEffects = [];
+  registerStatuses(CONFIG);
+  const { active3: sorrow, active4: unburied } = TFRBuildItem(lantern, "awakened", 15, false).system.activities;
+  assert.deepEqual([unburied.type, unburied.save.ability, unburied.damage.onSave, unburied.damage.parts[0].number, unburied.damage.parts[0].denomination], ["save", "con", "half", 10, 6]);
+  assert.deepEqual([sorrow.type, sorrow.save.ability], ["save", "wis"]);
+  for (const activity of [sorrow, unburied]) assert.deepEqual(activity.save.dc, { calculation: "spellcasting", formula: "" });
+  const grief = TFRBuildNativeActivityEffects(lantern, "awakened").find(effect => effect.statuses?.includes("grieving"));
+  assert.equal(sorrow.effects.find(ref => ref._id === grief._id).onSave, false, "only on a failed save");
+  assert.deepEqual(grief.changes.map(change => change.key), [
+    "system.attributes.movement.multiplier", "system.rolls.attack.mode"
+  ]);
+  assert.equal(grief.img, "systems/dnd5e/icons/svg/statuses/no-reactions.svg", "the icon Midi-QOL recognizes as no Reactions");
+});
+
 function relicItem(relicId, stage = "exalted", bonus = 3) {
   const item = {
     name: relicId, isOwner: true, flags: { "the-first-relics": { relicId, stage } },
@@ -92,7 +118,7 @@ function relicItem(relicId, stage = "exalted", bonus = 3) {
   };
   return item;
 }
-const spell = (actor, type = "damage") => ({ subject: { type, actor, item: { type: "spell", system: { sourceItem: "class:artificer", level: 1 } } }, rolls: [{ parts: ["1d10"] }] });
+const spell = (actor, type = "damage", sourceItem = "class:artificer") => ({ subject: { type, actor, item: { type: "spell", system: { sourceItem, level: 1 } } }, rolls: [{ parts: ["1d10"] }] });
 
 test("Arcane Calibration adds Intelligence modifier + relic bonus to Artificer damage and healing", () => {
   game.combat = null; game.combats = [];
@@ -103,6 +129,30 @@ test("Arcane Calibration adds Intelligence modifier + relic bonus to Artificer d
   assert.deepEqual(heal.rolls[0].parts, ["1d10", "7"]);
   const early = spell(maker("awakened")); TFRAddSpellDamagePassive(early);
   assert.deepEqual(early.rolls[0].parts, ["1d10"], "the fourth passive needs Exalted");
+});
+
+test("Dirge of Ash adds Intelligence modifier + relic bonus to Necromancer spell damage only", () => {
+  game.combat = null; game.combats = [];
+  const mourner = stage => ({ items: [relicItem("lantern_first_mourner", stage)], system: { abilities: { int: { mod: 4 } } } });
+  const parts = (stage, ...rest) => { const config = spell(mourner(stage), ...rest); TFRAddSpellDamagePassive(config); return config.rolls[0].parts; };
+  assert.deepEqual(parts("exalted", "damage", "class:necromancer"), ["1d10", "7"]);
+  assert.deepEqual(parts("exalted", "heal", "class:necromancer"), ["1d10"]);
+  assert.deepEqual(parts("exalted", "damage", "class:wizard"), ["1d10"]);
+  assert.deepEqual(parts("awakened", "damage", "class:necromancer"), ["1d10"], "the fourth passive needs Exalted");
+});
+
+test("Unspent Grief returns five times the relic bonus to the Charnel Touch pool, never more than was spent", async () => {
+  globalThis.ChatMessage = { create: async () => {}, getSpeaker: () => ({}) };
+  const passive = core.TFR_COMBAT_START_PASSIVES.find(entry => entry.relicId === "lantern_first_mourner");
+  const run = async (stage, spent) => {
+    const charnel = { name: "Charnel Touch", system: { identifier: "charnel-touch", uses: { max: "55", spent } }, update: async change => { charnel.system.uses.spent = change["system.uses.spent"]; } };
+    await passive({ name: "Mourner", items: [relicItem("lantern_first_mourner", stage), charnel] });
+    return charnel.system.uses.spent;
+  };
+  assert.equal(await run("dormant", 40), 35);
+  assert.equal(await run("exalted", 40), 25);
+  assert.equal(await run("exalted", 4), 0);
+  await passive({ name: "No pool", items: [relicItem("lantern_first_mourner")] });
 });
 
 test("Restless Workshop restores Flash of Genius only when it is empty, otherwise Tinker's Magic", () => {
@@ -138,9 +188,10 @@ test("avatar riders: once on each of the bearer's own turns", () => {
 test("the core module's checks cover the add-on relics", () => {
   assert.deepEqual(TFRUnmappedSmokePassives(), [], "every hook-driven passive has a live-test scenario");
   const listed = new Set(TFR_DND5E_CONTRACT.map(entry => entry.path));
-  const keys = TFRAllRelicEffectChanges().filter(change => /gauntlet|bandolier/.test(change.source)).map(change => change.key);
+  const keys = TFRAllRelicEffectChanges().filter(change => /gauntlet|bandolier|lantern/.test(change.source)).map(change => change.key);
   assert.ok(keys.includes("system.attributes.init.roll.bonus"));
   assert.deepEqual(keys.filter(key => !listed.has(key)), [], "every effect key is in the core compatibility list");
+  assert.ok(keys.includes("system.attributes.death.roll.mode"), "Kept from the Grave");
   assert.match(TFRPassiveAutomationNote(TFRPassiveAutomationAny("bandolier_first_slayer", 0)), /Initiative is automated/);
 });
 
