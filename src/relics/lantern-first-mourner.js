@@ -28,7 +28,11 @@ export default {
   avatarRider: { on: "attack-or-class-spell", classSpell: "necromancer", limit: "own-turn", level: "necromancer", type: "necrotic" },
   /** Always-on passives as Active Effects: passive index -> { changes, aura?, note? }. */
   passiveEffects: {
-    1: { changes: [["system.traits.dr.value", "ADD", "necrotic"], ["system.attributes.death.roll.mode", "ADD", "1"], ["system.traits.ci.value", "ADD", "frightened"]] }
+    // dnd5e has no field for Advantage on saves against one condition; Coven's Automation Toolkit reads this flag.
+    1: {
+      changes: [["system.traits.dr.value", "ADD", "necrotic"], ["system.attributes.death.roll.mode", "ADD", "1"], ["flags.cat.CR.frightened", "CUSTOM", "true"]],
+      noteText: "Resistance and Death Saving Throws are automated; Advantage against Frightened needs Coven's Automation Toolkit."
+    }
   },
   /** Passives run by hooks in 27-passive-triggers.js: passive index -> { note? }. */
   passiveTriggers: { 0: {}, 3: { noteText: "Automated for Necromancer spells." } },

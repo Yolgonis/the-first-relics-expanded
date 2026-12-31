@@ -109,6 +109,12 @@ test("The Unburied and Weight of Sorrow use the spell save DC; grief stops movem
   assert.equal(grief.duration.expiry, "turnEnd", "until the end of the bearer's next turn");
 });
 
+test("Kept from the Grave gives Advantage against Frightened, not immunity", () => {
+  const effect = TFRBuildItem(lantern, "dormant", 15, false).effects.find(candidate => candidate.name.includes("Kept from the Grave"));
+  assert.deepEqual(effect.changes.map(change => [change.key, change.value]), [["system.traits.dr.value", "necrotic"], ["system.attributes.death.roll.mode", "1"], ["flags.cat.CR.frightened", "true"]]);
+  assert.match(lantern.features.passives[1], /Advantage on Death Saving Throws and on saving throws .* Frightened/);
+});
+
 function relicItem(relicId, stage = "exalted", bonus = 3) {
   const item = {
     name: relicId, isOwner: true, flags: { "the-first-relics": { relicId, stage } },
@@ -192,7 +198,7 @@ test("the core module's checks cover the add-on relics", () => {
   const keys = TFRAllRelicEffectChanges().filter(change => /gauntlet|bandolier|lantern/.test(change.source)).map(change => change.key);
   assert.ok(keys.includes("system.attributes.init.roll.bonus"));
   assert.deepEqual(keys.filter(key => !listed.has(key)), [], "every effect key is in the core compatibility list");
-  for (const key of ["system.attributes.death.roll.mode", "system.traits.ci.value"]) assert.ok(keys.includes(key), `Kept from the Grave: ${key}`);
+  assert.ok(keys.includes("system.attributes.death.roll.mode"), "Kept from the Grave");
   assert.match(TFRPassiveAutomationNote(TFRPassiveAutomationAny("bandolier_first_slayer", 0)), /Initiative is automated/);
 });
 
