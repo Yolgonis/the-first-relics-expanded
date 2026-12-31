@@ -32,7 +32,7 @@
         "id": "the-first-relics",
         "type": "module",
         "compatibility": {
-          "minimum": "0.12.0"
+          "minimum": "1.0.6"
         }
       }
     ]

@@ -10,7 +10,7 @@ All of them behave exactly like the twelve relics of the core module: Affinity, 
 
 ## Requirements
 
-- The First Relics 0.12.0 or later.
+- The First Relics 1.0.6 or later.
 - Foundry Virtual Tabletop 14 and the dnd5e system 6.0.0 or later.
 - The sourcebook of the class you use a relic with. This module contains no rules text from those books; it refers to the classes and their features by name.
 

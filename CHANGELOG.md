@@ -4,6 +4,8 @@
 
 - New relic: the **Lantern of the First Mourner**, for the Necromancer (*Valda's Spire of Secrets*). Its Charnel Touch recovery, Kept from the Grave, Necromancer spell damage, Weight of Sorrow's effect and the avatar are automated; features that affect the bearer's thralls are GM-resolved.
 - To add it to an existing world, open the Affinity Dashboard as GM, go to **Control Panel** and choose **Create Missing World Items**.
+- Fixed: **Arcane Vise** (Gauntlet of the First Maker) and **Killing Ground** (Bandolier of the First Slayer) say "until the end of your next turn", but their conditions ended at its start. They now last as written. Items already in a world change with their next form, or when you use **Rebuild Existing Relics** in the Control Panel.
+- Requires The First Relics 1.0.6.
 
 ## v0.1.2
 

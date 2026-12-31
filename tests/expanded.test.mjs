@@ -192,6 +192,22 @@ test("avatar riders: once on each of the bearer's own turns", () => {
   game.combat = null;
 });
 
+test("a condition that lasts until the end of the bearer's next turn is set to end there", () => {
+  const checked = [];
+  for (const definition of RELIC_DEFINITIONS) {
+    const relic = relics.find(candidate => candidate.id === definition.id);
+    const runtime = definition.runtime({ mode: name => name });
+    relic.features.actives.forEach((text, index) => {
+      const spec = runtime[`active${index + 1}`];
+      if (!spec?.condition || spec.rounds !== 1) return;
+      const where = plain(text).match(/until the (start|end) of your next turn/)?.[1];
+      assert.equal(spec.expiry, where === "end" ? "turnEnd" : undefined, `${relic.id} active${index + 1}`);
+      if (where) checked.push(`${relic.id} active${index + 1}`);
+    });
+  }
+  assert.deepEqual(checked, ["gauntlet_first_maker active4", "bandolier_first_slayer active4", "lantern_first_mourner active3"]);
+});
+
 test("the core module's checks cover the add-on relics", () => {
   assert.deepEqual(TFRUnmappedSmokePassives(), [], "every hook-driven passive has a live-test scenario");
   const listed = new Set(TFR_DND5E_CONTRACT.map(entry => entry.path));

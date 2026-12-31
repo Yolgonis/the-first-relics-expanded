@@ -43,7 +43,7 @@ export default {
     active1: { note: "Instant Prototype is manual: use Tinker's Magic without expending a use, then you or a willing creature within 5 feet gains temporary hit points equal to your proficiency bonus + the relic bonus." },
     active2: { note: "Overclock is manual: use Flash of Genius without expending a use. A roll can benefit from Overclock or Flash of Genius only once." },
     active3: { note: "Reforge is manual: a magic item you created with Replicate Magic Item regains two expended charges, up to its maximum." },
-    active4: { condition: "restrained", targetName: "Restrained — Arcane Vise", rounds: 1, seconds: 6 },
+    active4: { condition: "restrained", targetName: "Restrained — Arcane Vise", rounds: 1, seconds: 6, expiry: "turnEnd" },
     avatar: { selfEffect: true },
     signature: { note: "The Final Design is manual: for 1 minute, once per round you can use Overclock without spending charges or your Reaction." }
   })

@@ -47,7 +47,7 @@ export default {
     active1: { note: "Mark the Weakness: your next weapon attack against the target before the end of your next turn has Advantage. Against a studied creature it also ignores Resistance, and the rolled psychic damage applies only if that attack hits." },
     active2: { note: "Second Response is manual: make one additional Studied Response before the start of your next turn without spending your Reaction. Only one relic-granted Studied Response per round; it cannot trigger Slayer's Aid." },
     active3: { rerollSave: { abilities: ["int"] }, note: "Roll with Advantage if a studied creature caused the save." },
-    active4: { condition: "frightened", targetName: "Frightened — Killing Ground", rounds: 1, seconds: 6, note: "A creature that fails also cannot take Reactions until the end of your next turn, even if it is immune to Frightened." },
+    active4: { condition: "frightened", targetName: "Frightened — Killing Ground", rounds: 1, seconds: 6, expiry: "turnEnd", note: "A creature that fails also cannot take Reactions until the end of your next turn, even if it is immune to Frightened." },
     avatar: { selfEffect: true, note: "Every hostile creature counts as studied, and once per round you can make one additional Studied Response." },
     signature: { note: "Name the Beast is manual: for 1 minute the named creature is studied, cannot regain hit points, and your weapon attacks against it have Advantage and ignore Resistance. Once per round, reduce damage it deals to you or an ally within 60 feet by your Monster Hunter level." }
   })
