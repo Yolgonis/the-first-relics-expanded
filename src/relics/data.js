@@ -970,7 +970,7 @@ export default [
       "passives": [
         "<strong>Unspent Grief.</strong> When you roll Initiative, you regain expended Charnel Touch points equal to five times the relic bonus.",
         "<strong>Kept from the Grave.</strong> You have resistance to Necrotic damage. You also have Advantage on Death Saving Throws and on saving throws you make to avoid or end the Frightened condition.",
-        "<strong>Lantern-Led.</strong> When you finish a Short or Long Rest, you can name one thrall you control. While that thrall is within 60 feet of you, it adds the relic bonus to its AC and saving throws, and once on each of its turns, when it hits with an attack, it deals extra Necrotic damage equal to the relic bonus. This lasts until you name another thrall or lose control of it.",
+        "<strong>Lantern-Led.</strong> When you finish a Short or Long Rest, you can name one thrall you control. While that thrall is within 60 feet of you, it adds the relic bonus to its AC and saving throws, and once on each of its turns, when it hits with an attack, it deals extra Necrotic damage equal to the relic bonus. This lasts until you name another thrall or lose control of it. While a thrall bears the name, it counts as half its challenge rating toward your Thrall CR Total, and the maximum of your Charnel Touch pool is reduced by five times its challenge rating (minimum 5).",
         "<strong>Dirge of Ash.</strong> Once per turn, when a Necromancer spell you cast deals damage, add your Intelligence modifier + the relic bonus to one damage roll of that spell."
       ],
       "actives": [

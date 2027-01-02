@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.1
+
+- **Lantern-Led** (Lantern of the First Mourner): the named thrall now counts as half its challenge rating toward the Thrall CR Total, and while it bears the name the maximum of the Charnel Touch pool is reduced by five times its challenge rating (minimum 5). GM-resolved, like the relic's other thrall features. Items already in a world show the new text with their next form, or when you use **Rebuild Existing Relics** in the Control Panel.
+
 ## v0.2.0
 
 - New relic: the **Lantern of the First Mourner**, for the Necromancer (*Valda's Spire of Secrets*). Its Charnel Touch recovery, Kept from the Grave, Necromancer spell damage, Weight of Sorrow's effect and the avatar are automated; features that affect the bearer's thralls are GM-resolved.
